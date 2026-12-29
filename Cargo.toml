@@ -1,0 +1,59 @@
+[package]
+name = "ytm-tui"
+version = "0.5.0"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "Terminal YouTube Music client based on ytm-rs"
+
+[dependencies]
+anyhow = "1.0.104"
+base64 = "0.22.1"
+bytes = "1.12.1"
+crossbeam-channel = "0.5.17"
+directories = "6.0.0"
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm"] }
+crossterm = "0.29.0"
+futures-util = { version = "0.3.34", default-features = false, features = ["std", "sink"] }
+env_logger = { version = "0.11.11", default-features = false, features = ["humantime"] }
+localzone = "0.3.1"
+log = "0.4.34"
+reqwest = { version = "0.12", default-features = false, features = ["default-tls", "gzip", "json"] }
+rodio = { version = "0.23.0", default-features = false, features = ["playback", "symphonia-aac", "symphonia-alac", "symphonia-flac", "symphonia-isomp4", "symphonia-mp3", "symphonia-pcm", "symphonia-wav"] }
+rquickjs = "0.14.0"
+roxmltree = "0.21.1"
+serde = { version = "1.0.229", features = ["derive"] }
+sha1 = "0.10.7"
+sha2 = "0.10.9"
+hmac = "0.12.1"
+serde_json = "1.0.151"
+tokio = { version = "1.53.2", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+url = "2.5.8"
+unicode-normalization = "0.1.26"
+symphonia = { version = "0.5.5", default-features = false, features = ["mkv", "ogg", "aac"] }
+mpeg2ts-reader = "0.18.2"
+rusty-opus = "1.0.2"
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs"] }
+zip = { version = "9.8.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+tar = { version = "0.4.46", default-features = false }
+liblzma = { version = "0.4.9", features = ["static"] }
+uuid = { version = "1.27", features = ["v4"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3.6.3", features = ["sync-secret-service", "crypto-rust"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "unwind"
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package."*"]
+opt-level = 1
+debug = false

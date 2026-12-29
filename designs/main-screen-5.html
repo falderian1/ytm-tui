@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ytm-tui — main screen · 5 structural designs (visualizer demoted)</title>
+<style>
+  :root {
+    --bg: #101012;
+    --panel: #16161a;
+    --ink: #d7d7db;
+    --dim: #7a7a83;
+    --line: #2c2c33;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 22px 60px;
+    background: var(--bg); color: var(--ink);
+    font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  header.page { max-width: 1180px; margin: 0 auto 26px; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 6px; }
+  p.lede { color: var(--dim); margin: 0; max-width: 82ch; }
+  section { max-width: 1180px; margin: 0 auto 42px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  p.thesis { color: var(--dim); margin: 0 0 12px; max-width: 96ch; }
+  pre.grid {
+    margin: 0 0 12px; padding: 14px 16px;
+    background: var(--panel); border: 1px solid var(--line);
+    color: var(--ink); overflow-x: auto;
+    font: 13px/1.15 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    tab-size: 2; white-space: pre;
+  }
+  ul.anatomy { margin: 0; padding: 0; list-style: none; }
+  ul.anatomy li { color: var(--dim); padding-left: 14px; position: relative; }
+  ul.anatomy li::before { content: "·"; position: absolute; left: 2px; }
+  .legend { max-width: 1180px; margin: 0 auto 30px; color: var(--dim); }
+  .legend code { color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>ytm-tui — main screen, five designs with the visualizer demoted</h1>
+  <p class="lede">Same content everywhere: <em>Midnight Drive</em> / Neon Harbour from
+  <em>Afterglow</em>, 1:12 of 3:48, 42-track queue at 2:41:18. The visualizer is no longer a
+  stage: it is a single row of 24 cells (<code>▁▂▃▄▅▆▇█</code>) sitting in the progress line,
+  and the rows it used to take go to lyrics, queue and list content. 96×32 cell grids,
+  muted palette, structure only.</p>
+</header>
+<div class="legend">
+  <code>┌─┐│└┘</code> bordered panel &nbsp;·&nbsp; <code>█░</code> progress / volume
+  &nbsp;·&nbsp; 24-cell strip = visualizer &nbsp;·&nbsp; <code>▸</code> current lyric
+  &nbsp;·&nbsp; <code>▶</code> playing row &nbsp;·&nbsp; <code>⏮ ⏸ ⏭</code> transport
+</div>
+<section>
+  <h2>A — Queue-first, lyrics left</h2>
+  <p class="thesis">The stage is gone: the visualizer is one row under the progress bar (24 cells, one per band). The freed height goes to the sync lyrics pane, and the queue keeps a full-height column with a 6/1/12 previous–now–next window.</p>
+  <pre class="grid">aeri  1 Player  2 Home  3 Search  4 Library  5 Queue  · Collection  · nik
+ track 7 / 42 · queue                                      3:48  │ Queue    42 tracks · 2:41:18
+ Midnight Drive                                                  │ ─────────────────────────────
+ Neon Harbour · Afterglow · yt music · song                      │  previous
+ 1:12 ████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -2:36  │  04 Glass Tide — Ocean … 3:21
+  ▁▁▂▃▄▆▇▅▄▃▂▃▄▅▇█▆▄▃▂▂▁▁  spectrum · vol 68% · shuffle on       │  05 Slow Static — Vela   4:02
+┌─ lyrics · synced ─────────────────────────────────────────────┐│  06 Paper Lungs — Nova … 2:58
+│   Neon on the wet asphalt                                     ││
+│   headlights hum in time                                      ││
+│   you said the night is long                                  ││  now
+│   so we drive                                                 ││▶ 07 Midnight Drive — Ne… 3:48
+│ ▸ and the city keeps its glow                                 ││
+│   static in the radio                                         ││  next
+│   holding on to afterglow                                     ││  08 Signal Fade — Auric  3:12
+│   one more mile to go                                         ││  09 Afterglow — Neon Ha… 4:20
+│   every streetlight is a marker                               ││  10 Low Tide — Ocean Fl… 3:44
+│   for the way we were before                                  ││  11 Night Bus — Vela     4:07
+│   keep the engine running low                                 ││  12 Amber Static — Nova… 3:29
+│   till the morning finds the shore                            ││  13 Cold Cinema — Auric  3:58
+│                                                               ││  14 Runway Lights — Vela 3:18
+│                                                               ││  15 Half Awake — Ocean … 4:44
+│                                                               ││  16 Tape Hiss — Nova Sa… 2:47
+│                                                               ││  17 Undertow — Vela      3:33
+│                                                               ││  18 Last Signal — Auric  4:02
+│                                                               ││  19 Paper Planes — Ocea… 3:07
+│                                                               ││
+│                                                               ││
+└───────────────────────────────────────────────────────────────┘│  ▲ 5 above · ▼ 30 below
+ ⏮  ⏸ pause  ⏭                               v switch visualizer / lyrics
+                                                                 │
+                                                                 │
+1-5 views · / search · : cmd · Enter play · Space · s shuffle · v viz · n/p · +/- vol · q quit</pre>
+  <ul class="anatomy">
+    <li>row 1      meta (track 7 / 42 · queue) with the duration right-aligned</li>
+    <li>rows 2–3   title · artist / album / format</li>
+    <li>row 4      progress bar with elapsed + remaining</li>
+    <li>row 5      visualizer strip: 24 cells, then the modes summary inline</li>
+    <li>rows 6–27  left 65 cols: bordered 'lyrics · synced' pane (22 rows)</li>
+    <li>rows 1–27  right 30 cols: queue column, 5 above / now / 12 below</li>
+    <li>row 28     transport + v toggle, row 31 footer hints</li>
+  </ul>
+</section>
+<section>
+  <h2>B — Browser list + bottom player bar</h2>
+  <p class="thesis">Full-height list view (the app's normal Home / Search / Library / Queue content) with the player demoted to a 4-row bar docked at the bottom. No stage, no queue column: the visualizer is a 24-cell strip inside the progress row.</p>
+  <pre class="grid">aeri  1 Player  2 Home  3 Search  4 Library  5 Queue  · Collection  · nik
+┌─ Library — Playlists ────────────────────────────────────────────────────────────────────────┐
+│ Playlists                                                                                    │
+│    ▶ Liked songs                      412 tracks · 27:10:04                                  │
+│      Late night drive                  48 tracks · 3:12:40                                   │
+│      Focus                             31 tracks · 2:04:18                                   │
+│      Afterglow (full album)            10 tracks · 0:41:52                                   │
+│      Synth waves                       77 tracks · 5:22:10                                   │
+│ Albums                                                                                       │
+│      Afterglow            Neon Harbour   2024                                                │
+│      Slow Static          Vela           2023                                                │
+│      Glass Tide           Ocean Floor    2025                                                │
+│ Downloaded                                                                                   │
+│      128 songs · 9:44:21 · 1.2 GiB                                                           │
+│ Uploads                                                                                      │
+│      6 songs                                                                                 │
+│                                                                                              │
+│                                                                                              │
+│                                                                                              │
+│                                                                                              │
+│                                                                                              │
+│                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────────────────────
+ Midnight Drive — Neon Harbour · Afterglow                                                 3:48
+ ████████████░░░░░░░░░░░░░░░░░░░░░░░░  1:12   ▁▁▂▃▄▆▇▅▄▃▂▃▄▅▇█▆▄▃▂▂▁▁  -2:36   ⏮  ⏸ pause  ⏭
+ vol ███████░░░ 68%   ● shuffle on   repeat all   gapless on   Lyrics loaded from LRCLIB
+
+
+
+
+1-5 views · / search · : cmd · Enter play · Space · s shuffle · v viz · n/p · +/- vol · q quit</pre>
+  <ul class="anatomy">
+    <li>rows 1–22  full width: bordered list, the view's real content</li>
+    <li>row 23     divider</li>
+    <li>rows 24–27 player bar: title/artist · progress + sparkline + transport</li>
+    <li>row 26     volume, shuffle, repeat, gapless, status on one line</li>
+    <li>row 31     footer hints</li>
+  </ul>
+</section>
+<section>
+  <h2>C — Lyrics hero, queue left</h2>
+  <p class="thesis">Left column becomes the whole player (compressed to 7 rows: title, progress with the visualizer strip, transport, modes) with the queue below it. The right 58 columns are a lyrics hero — centred, current line marked, nothing else.</p>
+  <pre class="grid">aeri  1 Player  2 Home  3 Search  4 Library  5 Queue  · Collection  · nik
+ Midnight Drive                 3:48  │ lyrics · synced
+ Neon Harbour · Afterglow             │
+ 1:12 ████████░░░░░░░░░░░░░░░░   -2:36│
+  ▁▁▂▃▄▆▇▅▄▃▂▃▄▅▇█▆▄▃▂▂▁▁             │
+ ⏮  ⏸ pause  ⏭   vol ██████░░ 68%     │
+ ● shuffle on  repeat all             │
+──────────────────────────────────────│
+ Queue                    42 · 2:41:18│
+  05 Slow Static — Vela          4:02 │                 Neon on the wet asphalt
+  06 Paper Lungs — Nova Sable    2:58 │                  headlights hum in time
+▶ 07 Midnight Drive — Neon Harb… 3:48 │                you said the night is long
+  08 Signal Fade — Auric         3:12 │                       so we drive
+  09 Afterglow — Neon Harbour    4:20 │             ▸ and the city keeps its glow
+  10 Low Tide — Ocean Floor      3:44 │                   static in the radio
+  11 Night Bus — Vela            4:07 │                 holding on to afterglow
+  12 Amber Static — Nova Sable   3:29 │                   one more mile to go
+  13 Cold Cinema — Auric         3:58 │              every streetlight is a marker
+  14 Runway Lights — Vela        3:18 │                for the way we were before
+                                      │               keep the engine running low
+                                      │             till the morning finds the shore
+                                      │
+                                      │
+                                      │
+                                      │
+                                      │
+                                      │
+                                      │
+                                      │
+                                      │                            v switch visualizer / lyrics
+                                      │
+1-5 views · / search · : cmd · Enter play · Space · s shuffle · v viz · n/p · +/- vol · q quit</pre>
+  <ul class="anatomy">
+    <li>cols 0–37  rows 1–6 player block: title/duration, artist · album, progress, viz strip</li>
+    <li>cols 0–37  rows 8–27 queue, 10 rows visible, 42 · 2:41:18 in the header</li>
+    <li>cols 39–95 rows 1–28 lyrics hero, centred, current line marked ▸</li>
+    <li>row 29     'lyrics · synced' + v toggle, row 31 footer</li>
+  </ul>
+</section>
+<section>
+  <h2>D — Sidebar + stacked queue and lyrics</h2>
+  <p class="thesis">Sidebar stays, and the centre is one wide column with two cards stacked: queue (12 rows) above lyrics (13 rows). The playing row ▶ is the queue's own marker, so there is no second 'up next' column — that was the same list twice.</p>
+  <pre class="grid"> aeri           │  Midnight Drive — Neon Harbour                                           3:48
+                │  1:12 ███████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      -2:36
+ ▸ 1 Player     │  ▁▁▂▃▄▆▇▅▄▃▂▃▄▅▇█▆▄▃▂▂▁▁  spectrum · vol 68% · shuffle · repeat · gapless
+   2 Home       │  ⏮  ⏸ pause  ⏭
+   3 Search     │
+   4 Library    │┌─ queue · 42 tracks · 2:41:18 ───────────────────────────────────────────────┐
+   5 Queue      ││  04 Glass Tide — Ocean Floor                                           3:21 │
+                ││  05 Slow Static — Vela                                                 4:02 │
+─────────────────│  06 Paper Lungs — Nova Sable                                           2:58 │
+ queue          ││▶ 07 Midnight Drive — Neon Harbour                                      3:48 │
+  05 Slow Static││  08 Signal Fade — Auric                                                3:12 │
+  06 Paper Lungs││  09 Afterglow — Neon Harbour                                           4:20 │
+▶ 07 Midnight D…││  10 Low Tide — Ocean Floor                                             3:44 │
+  08 Signal Fade││  11 Night Bus — Vela                                                   4:07 │
+  09 Afterglow  ││  12 Amber Static — Nova Sable                                          3:29 │
+  10 Low Tide   ││  13 Cold Cinema — Auric                                                3:58 │
+                │└─────────────────────────────────────────────────────────────────────────────┘
+─────────────────┌─ lyrics · synced ───────────────────────────────────────────────────────────┐
+ Collections    ││   Neon on the wet asphalt                                                   │
+   Liked songs  ││   headlights hum in time                                                    │
+   Downloads    ││   you said the night is long                                                │
+   Playlists    ││   so we drive                                                               │
+                ││ ▸ and the city keeps its glow                                               │
+ ● nik          ││   static in the radio                                                       │
+                ││   holding on to afterglow                                                   │
+                ││   one more mile to go                                                       │
+                ││   every streetlight is a marker                                             │
+                ││   for the way we were before                                                │
+                ││   keep the engine running low                                               │
+                │└─────────────────────────────────────────────────────────────────────────────┘
+                │
+1-5 views · / search · : cmd · Enter play · Space · s shuffle · v viz · n/p · +/- vol · q quit</pre>
+  <ul class="anatomy">
+    <li>cols 0–15  sidebar: brand, views, queue peek, collections, account</li>
+    <li>cols 17–95 rows 0–3: title/duration · progress · 24-cell viz strip · transport</li>
+    <li>cols 17–95 rows 5–16 card 'queue · 42 tracks · 2:41:18', 10 rows visible</li>
+    <li>cols 17–95 rows 17–29 card 'lyrics · synced', 11 rows visible</li>
+    <li>row 31 footer hints</li>
+  </ul>
+</section>
+<section>
+  <h2>E — Compact cards: player + lyrics on top, queue full width</h2>
+  <p class="thesis">Three cards: 'now playing' (with transport and the viz strip inside it) beside lyrics, then one full-width queue card showing 18 rows at once. One queue surface only — the ▶ row is the position, and it scrolls.</p>
+  <pre class="grid"> aeri   PLAYER · HOME · SEARCH · LIBRARY · QUEUE                            · Collection  · nik
+┌─ now playing ────────────────────────────────┐┌─ lyrics · synced ────────────────────────────┐
+│ Midnight Drive                               ││   Neon on the wet asphalt                    │
+│ Neon Harbour · Afterglow                     ││   headlights hum in time                     │
+│ 1:12 █████████░░░░░░░░░░░░░░░░░░░      -2:36 ││   you said the night is long                 │
+│  ▁▁▂▃▄▆▇▅▄▃▂▃▄▅▇█▆▄▃▂▂▁▁  spectrum · vol 68% ││   so we drive                                │
+│ ⏮  ⏸ pause  ⏭   ● shuffle on   repeat all    ││ ▸ and the city keeps its glow                │
+│ gapless on · yt music · song                 ││   static in the radio                        │
+│                                              ││   holding on to afterglow                    │
+└──────────────────────────────────────────────┘└──────────────────────────────────────────────┘
+┌─ queue · 42 tracks · 2:41:18 ────────────────────────────────────────────────────────────────┐
+│   04 Glass Tide — Ocean Floor                                                          3:21  │
+│   05 Slow Static — Vela                                                                4:02  │
+│   06 Paper Lungs — Nova Sable                                                          2:58  │
+│ ▶ 07 Midnight Drive — Neon Harbour                                                     3:48  │
+│   08 Signal Fade — Auric                                                               3:12  │
+│   09 Afterglow — Neon Harbour                                                          4:20  │
+│   10 Low Tide — Ocean Floor                                                            3:44  │
+│   11 Night Bus — Vela                                                                  4:07  │
+│   12 Amber Static — Nova Sable                                                         3:29  │
+│   13 Cold Cinema — Auric                                                               3:58  │
+│   14 Runway Lights — Vela                                                              3:18  │
+│   15 Half Awake — Ocean Floor                                                          4:44  │
+│   16 Tape Hiss — Nova Sable                                                            2:47  │
+│   17 Undertow — Vela                                                                   3:33  │
+│   18 Last Signal — Auric                                                               4:02  │
+│   19 Paper Planes — Ocean Floor                                                        3:07  │
+│   20 Slow Dissolve — Nova Sable                                                        3:52  │
+│                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
+ Lyrics loaded from LRCLIB      v switch visualizer / lyrics
+1-5 views · / search · : cmd · Enter play · Space · s shuffle · v viz · n/p · +/- vol · q quit</pre>
+  <ul class="anatomy">
+    <li>rows 1–9   card 'now playing' (cols 0–47): title, artist · album, progress, viz strip, transport</li>
+    <li>rows 1–9   card 'lyrics · synced' (cols 48–95)</li>
+    <li>rows 10–29 card 'queue · 42 tracks · 2:41:18', full width, 18 rows visible</li>
+    <li>row 30     status + v toggle inline, row 31 footer hints</li>
+  </ul>
+</section>
+</body>
+</html>

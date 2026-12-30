@@ -13,11 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build and package in Arch Linux
+      - name: Build package in Arch Linux
         env:
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.event.repository.name }}
-          SUFFIX: x86_64
+          OWNER: ${{ github.repository_owner }}
         run: |
           set -eu
           host_uid=$(id -u)
@@ -27,7 +27,7 @@ jobs:
             -w /work \
             -e TAG="$TAG" \
             -e REPO="$REPO" \
-            -e SUFFIX="$SUFFIX" \
+            -e OWNER="$OWNER" \
             -e HOST_UID="$host_uid" \
             -e HOST_GID="$host_gid" \
             archlinux:base-devel bash -eu <<'OUTER'
@@ -37,27 +37,35 @@ jobs:
           chmod 440 /etc/sudoers.d/builder
           trap 'chown -R "$HOST_UID:$HOST_GID" /work' EXIT
           chown -R builder:builder /work
-          runuser -u builder -- env HOME=/home/builder WORKSPACE=/work TAG="$TAG" REPO="$REPO" SUFFIX="$SUFFIX" bash -eu <<'BUILD'
+          runuser -u builder -- env HOME=/home/builder WORKSPACE=/work TAG="$TAG" REPO="$REPO" OWNER="$OWNER" bash -eu <<'BUILD'
           cd "$WORKSPACE"
-          version=$(printf '%s' "$TAG" | sed 's/^v//')
-          for f in PKGBUILD PKGBUILD.source; do
-            pkgver=$(sed -n 's/^pkgver=//p' "$f")
-            if [ "$pkgver" != "$version" ]; then
-              echo "$f pkgver=$pkgver does not match tag $TAG" >&2
-              exit 1
-            fi
-          done
-          makepkg -p PKGBUILD.source -s --noconfirm --nocheck
+          version=${TAG#v}
+          pkgver=$(sed -n 's/^pkgver=//p' PKGBUILD)
+          if [ "$pkgver" != "$version" ]; then
+            echo "PKGBUILD pkgver=$pkgver does not match tag $TAG" >&2
+            exit 1
+          fi
+          rm -f "$PWD"/*.pkg.tar.zst
+          makepkg -s --noconfirm --nocheck
           pkg=$(ls "$PWD"/*.pkg.tar.zst | head -n 1)
-          asset="$REPO-$version-$SUFFIX"
+          pkg_file=$(basename "$pkg")
+          pkg_sha=$(sha256sum "$pkg" | awk '{print $1}')
+          read -r pkgname pkgver_rel pkgarch <<EOF
+          $(pacman -Qp --print-format '%n %v %a' "$pkg")
+          EOF
           mkdir -p "$PWD/dist"
-          stage_root=$(mktemp -d)
-          stage="$stage_root/$asset"
-          mkdir -p "$stage"
-          bsdtar -xf "$pkg" -C "$stage"
-          rm -f "$stage/.BUILDINFO" "$stage/.MTREE" "$stage/.PKGINFO" "$stage/.INSTALL"
-          tar -C "$stage_root" -czf "$PWD/dist/$asset.tar.gz" "$asset"
-          (cd "$PWD/dist" && sha256sum "$asset.tar.gz" > "$asset.tar.gz.sha256")
+          cp "$pkg" "$PWD/dist/$pkg_file"
+          (cd "$PWD/dist" && printf '%s  %s\n' "$pkg_sha" "$pkg_file" > "$pkg_file.sha256")
+          cat > "$PWD/dist/$REPO.json" <<EOF
+          {
+            "pkgname": "$pkgname",
+            "pkgver": "${pkgver_rel%-*}",
+            "pkgrel": "${pkgver_rel##*-}",
+            "arch": "$pkgarch",
+            "url": "https://github.com/$OWNER/$REPO/releases/download/$TAG/$pkg_file",
+            "sha256": "$pkg_sha"
+          }
+          EOF
           BUILD
           OUTER
 

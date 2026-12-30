@@ -18,6 +18,16 @@ options=('!lto')
 # be applied by pakt from a git clone (`pakt add <url>` / a git-URL config token).
 build() {
   cd "$startdir"
+  # The version a caller reads statically out of this file (pakt does, to decide
+  # whether a rebuild is needed at all) has to be the one Cargo.toml builds. If
+  # they drift the package would be named one version and carry another, so stop
+  # here rather than build that. Update both lines when bumping.
+  local cargo_ver
+  cargo_ver=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+  if [[ -z $cargo_ver || $cargo_ver != "$pkgver" ]]; then
+    printf '==> ERROR: PKGBUILD pkgver=%s, Cargo.toml version=%s\n' "$pkgver" "${cargo_ver:-<none>}" >&2
+    exit 1
+  fi
   # belt and braces when -flto is hardcoded in makepkg.conf instead of the option
   local var f flags
   for var in CFLAGS CXXFLAGS; do

@@ -50,9 +50,10 @@ jobs:
           pkg=$(ls "$PWD"/*.pkg.tar.zst | head -n 1)
           pkg_file=$(basename "$pkg")
           pkg_sha=$(sha256sum "$pkg" | awk '{print $1}')
-          read -r pkgname pkgver_rel pkgarch <<EOF
-          $(pacman -Qp --print-format '%n %v %a' "$pkg")
+          read -r pkgname pkgver_rel <<EOF
+          $(pacman -Qp -- "$pkg")
           EOF
+          pkgarch=$(pacman -Qip -- "$pkg" | awk -F': ' '/^Architecture/{print $2}')
           mkdir -p "$PWD/dist"
           cp "$pkg" "$PWD/dist/$pkg_file"
           (cd "$PWD/dist" && printf '%s  %s\n' "$pkg_sha" "$pkg_file" > "$pkg_file.sha256")

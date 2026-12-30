@@ -37,7 +37,8 @@ jobs:
           chmod 440 /etc/sudoers.d/builder
           trap 'chown -R "$HOST_UID:$HOST_GID" /work' EXIT
           chown -R builder:builder /work
-          runuser -u builder -- env HOME=/home/builder WORKSPACE=/work TAG="$TAG" REPO="$REPO" OWNER="$OWNER" bash -eu <<'BUILD'
+          runuser -u builder -- env HOME=/home/builder WORKSPACE=/work \
+            TAG="$TAG" REPO="$REPO" OWNER="$OWNER" bash -eu <<'BUILD'
           cd "$WORKSPACE"
           version=${TAG#v}
           pkgver=$(sed -n 's/^pkgver=//p' PKGBUILD)
@@ -53,10 +54,12 @@ jobs:
           read -r pkgname pkgver_rel <<EOF
           $(pacman -Qp -- "$pkg")
           EOF
-          pkgarch=$(pacman -Qip -- "$pkg" | awk -F': ' '/^Architecture/{print $2}')
+          pkgarch=$(pacman -Qip -- "$pkg" \
+            | awk -F': ' '/^Architecture/{print $2}')
           mkdir -p "$PWD/dist"
           cp "$pkg" "$PWD/dist/$pkg_file"
-          (cd "$PWD/dist" && printf '%s  %s\n' "$pkg_sha" "$pkg_file" > "$pkg_file.sha256")
+          (cd "$PWD/dist" \
+            && printf '%s  %s\n' "$pkg_sha" "$pkg_file" > "$pkg_file.sha256")
           cat > "$PWD/dist/$REPO.json" <<EOF
           {
             "pkgname": "$pkgname",
